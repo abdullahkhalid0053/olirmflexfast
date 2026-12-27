@@ -4,7 +4,10 @@
    ============================================================ */
 
 .fmg-course-card [hidden],
-.fmg-gpa-portlet [hidden] {
+.fmg-gpa-portlet [hidden],
+.fmg-results-view[hidden],
+.fmg-results-view [hidden],
+.m-portlet[hidden] {
   display: none !important;
 }
 
@@ -787,4 +790,201 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* ---- Sidebar Item Styling ---- */
+.fmg-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.fmg-nav-icon svg {
+  display: block;
+}
+
+#fmg-sidebar-item.fmg-nav-active > a,
+#fmg-sidebar-item.fmg-nav-active > a .m-menu__link-text,
+#fmg-sidebar-item.fmg-nav-active > a .fmg-nav-icon {
+  color: #f5c417 !important;
+}
+
+#fmg-sidebar-item.fmg-nav-active {
+  background: #262837;
+  position: relative;
+}
+
+/* ---- Dedicated All-Courses Results Dashboard ---- */
+.fmg-results-view {
+  margin-top: 14px;
+  background: #ffffff;
+  border: 1px solid #dfe2ec;
+  border-radius: 6px;
+  box-shadow: 0 2px 14px rgba(69, 65, 78, 0.08);
+  overflow: hidden;
+  font-family: 'Roboto', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #3f4047;
+}
+
+.fmg-results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 22px;
+  background: linear-gradient(135deg, #5867dd 0%, #3e4cb8 100%);
+  color: #ffffff;
+}
+
+.fmg-results-header-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fmg-results-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fmg-results-body {
+  padding: 18px 22px 22px;
+  background: #f7f8fc;
+}
+
+.fmg-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .fmg-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fmg-result-tile {
+  background: #ffffff;
+  border: 1px solid #dfe2ec;
+  border-top: 3px solid #5867dd;
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 6px rgba(69, 65, 78, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fmg-result-tile.fmg-tile-modified {
+  border-top-color: #1dc9b7;
+  background: #fcfeff;
+}
+
+.fmg-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fmg-tile-title-wrap {
+  min-width: 0;
+}
+
+.fmg-tile-code {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2c2e3e;
+}
+
+.fmg-tile-section {
+  font-size: 12px;
+  font-weight: 500;
+  color: #74788d;
+}
+
+.fmg-tile-name {
+  font-size: 12.5px;
+  color: #595d6e;
+  margin-top: 2px;
+}
+
+.fmg-tile-grade-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.fmg-tile-pts {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6c7293;
+  font-variant-numeric: tabular-nums;
+}
+
+.fmg-tile-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: #fafbfe;
+  border: 1px solid #eef0f5;
+}
+
+.fmg-tile-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+}
+
+.fmg-tile-num {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c2e3e;
+  font-variant-numeric: tabular-nums;
+}
+
+.fmg-cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fmg-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #eef0fa;
+  color: #3f4047;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fmg-cat-chip strong {
+  color: #2c2e3e;
+}
+
+.fmg-cat-chip--rem {
+  background: #f3f4f7;
+  color: #74788d;
+}
+
+.fmg-tile-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #eef0f5;
 }

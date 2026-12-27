@@ -8,9 +8,100 @@
   // Prevent duplicate injection
   if (document.documentElement.dataset.fmgInitialized === '1') return;
 
+  const isMarksPage = /\/Student\/StudentMarks/i.test(window.location.pathname) ||
+    document.querySelectorAll('div.tab-content > div.tab-pane[id]').length > 0;
+
+  let sidebarRefs = null;
+  let currentView = 'marks'; // 'marks' | 'results'
+  let resultsViewRefs = null;
+
+  function injectSidebarItem() {
+    if (document.getElementById('fmg-sidebar-item')) return null;
+    const marksLink = document.querySelector(
+      '#m_ver_menu a.m-menu__link[href*="/Student/StudentMarks"], ' +
+      'ul.m-menu__nav a[href*="/Student/StudentMarks"], ' +
+      '#m_ver_menu a[href="#marks"]'
+    );
+    if (!marksLink) return null;
+
+    const marksLi = marksLink.closest('li.m-menu__item') || marksLink.closest('li');
+    if (!marksLi || !marksLi.parentNode) return null;
+
+    const activeClass = marksLi.classList.contains('m-menu__item--active')
+      ? 'm-menu__item--active'
+      : 'active';
+
+    const gpaLi = marksLi.cloneNode(true);
+    gpaLi.id = 'fmg-sidebar-item';
+    gpaLi.classList.remove(activeClass, 'active', 'm-menu__item--active', 'fmg-nav-active');
+
+    const gpaLink = gpaLi.querySelector('a') || gpaLi;
+    gpaLink.setAttribute('href', isMarksPage ? '#fmg-results' : '/Student/StudentMarks#fmg-results');
+    gpaLink.removeAttribute('onclick');
+    gpaLink.setAttribute('title', 'View all courses results and SGPA/CGPA calculator');
+
+    // Replace icon with a crisp outline SVG matching Flex's sidebar style
+    const svgIcon =
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>' +
+      '<line x1="8" y1="6" x2="16" y2="6"></line>' +
+      '<line x1="8" y1="11" x2="8.01" y2="11"></line>' +
+      '<line x1="12" y1="11" x2="12.01" y2="11"></line>' +
+      '<line x1="16" y1="11" x2="16.01" y2="11"></line>' +
+      '<line x1="8" y1="15" x2="8.01" y2="15"></line>' +
+      '<line x1="12" y1="15" x2="12.01" y2="15"></line>' +
+      '<line x1="16" y1="15" x2="16" y2="18"></line>' +
+      '<line x1="8" y1="18" x2="12" y2="18"></line>' +
+      '</svg>';
+
+    const existingIcon = gpaLink.querySelector('.m-menu__link-icon, i, svg, img');
+    if (existingIcon) {
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'm-menu__link-icon fmg-nav-icon';
+      iconWrap.innerHTML = svgIcon;
+      existingIcon.replaceWith(iconWrap);
+    } else {
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'm-menu__link-icon fmg-nav-icon';
+      iconWrap.innerHTML = svgIcon;
+      gpaLink.prepend(iconWrap);
+    }
+
+    // Set label text
+    const textEl = gpaLink.querySelector('.m-menu__link-text');
+    if (textEl) {
+      textEl.textContent = 'GPA & Results';
+    } else {
+      const nonIconSpan = Array.from(gpaLink.querySelectorAll('span')).find(
+        (s) => !s.classList.contains('fmg-nav-icon') && !s.classList.contains('m-menu__link-icon')
+      );
+      if (nonIconSpan) {
+        nonIconSpan.textContent = 'GPA & Results';
+      } else {
+        const label = document.createElement('span');
+        label.className = 'm-menu__link-text';
+        label.textContent = 'GPA & Results';
+        gpaLink.appendChild(label);
+      }
+    }
+
+    marksLi.insertAdjacentElement('afterend', gpaLi);
+    return { marksLi, marksLink, gpaLi, gpaLink, activeClass };
+  }
+
+  sidebarRefs = injectSidebarItem();
+
   const semester = Parser.parseSemester(document);
-  const courses = Parser.parseAllCourses(document);
-  if (!courses || courses.length === 0) return;
+  const courses = isMarksPage ? Parser.parseAllCourses(document) : [];
+
+  if (!courses || courses.length === 0) {
+    // Non-marks Flex page: sidebar link is injected and navigates to /Student/StudentMarks#fmg-results
+    if (sidebarRefs) {
+      document.documentElement.dataset.fmgInitialized = '1';
+    }
+    return;
+  }
 
   document.documentElement.dataset.fmgInitialized = '1';
 
@@ -653,6 +744,195 @@
     });
   }
 
+  function setActiveView(mode, opts) {
+    const options = opts || {};
+    const mainPortlet = document.querySelector('.m-content .m-portlet') || document.querySelector('.m-portlet');
+    const resultsView = resultsViewRefs ? resultsViewRefs.container : null;
+    currentView = mode === 'results' ? 'results' : 'marks';
+
+    if (currentView === 'results') {
+      if (mainPortlet) mainPortlet.setAttribute('hidden', '');
+      if (resultsView) resultsView.removeAttribute('hidden');
+      if (sidebarRefs) {
+        sidebarRefs.marksLi.classList.remove(sidebarRefs.activeClass, 'active', 'm-menu__item--active', 'fmg-nav-active');
+        sidebarRefs.gpaLi.classList.add(sidebarRefs.activeClass, 'fmg-nav-active');
+      }
+      try { window.sessionStorage.setItem('fmg_view', 'results'); } catch (_) {}
+      try {
+        if (window.location.hash !== '#fmg-results') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search + '#fmg-results');
+        }
+      } catch (_) {}
+      if (!options.skipScroll) {
+        const contentTop = document.querySelector('.m-content');
+        if (contentTop) contentTop.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      if (mainPortlet) mainPortlet.removeAttribute('hidden');
+      if (resultsView) resultsView.setAttribute('hidden', '');
+      if (sidebarRefs) {
+        sidebarRefs.gpaLi.classList.remove(sidebarRefs.activeClass, 'active', 'm-menu__item--active', 'fmg-nav-active');
+        sidebarRefs.marksLi.classList.add(sidebarRefs.activeClass);
+      }
+      try { window.sessionStorage.removeItem('fmg_view'); } catch (_) {}
+      try {
+        if (window.location.hash === '#fmg-results') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (_) {}
+    }
+  }
+
+  function jumpToCourseMarks(code) {
+    const course = courses.find((c) => c.code === code);
+    if (!course) return;
+    if (currentView === 'results') {
+      setActiveView('marks', { skipScroll: true });
+    }
+    const tabLink = document.querySelector(
+      `ul.nav-tabs a[href="#${CSS.escape(course.paneId)}"], a[data-toggle="tab"][href="#${CSS.escape(course.paneId)}"]`
+    );
+    if (tabLink) {
+      tabLink.click();
+    }
+    const ref = courseDomRefs.get(course.code);
+    setTimeout(() => {
+      if (ref && ref.card) {
+        ref.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        course.paneEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+  }
+
+  function renderResultsOverview() {
+    const container = document.createElement('div');
+    container.id = 'fmg-results-view';
+    container.className = 'fmg-results-view';
+    container.setAttribute('hidden', '');
+
+    let tilesHtml = '';
+    for (const course of courses) {
+      const catChips = course.categories
+        .filter((cat) => cat.stats.hasData && cat.stats.weightage > 0)
+        .map((cat) => `<span class="fmg-cat-chip">${escapeHtml(cat.name)}: <strong>${fmt(cat.stats.obtainedAbs, 2)}</strong>/${fmtTrim(cat.stats.weightage, 2)}</span>`)
+        .join('');
+      const remChip = course.totals.remainingWeightage > 0.01
+        ? `<span class="fmg-cat-chip fmg-cat-chip--rem">Remaining: ${fmtTrim(course.totals.remainingWeightage, 2)}</span>`
+        : '';
+
+      tilesHtml += `
+        <div class="fmg-result-tile" data-tile-course="${escapeHtml(course.code)}">
+          <div class="fmg-tile-top">
+            <div class="fmg-tile-title-wrap">
+              <div class="fmg-tile-code">${escapeHtml(course.code)}${course.section ? ` <span class="fmg-tile-section">(${escapeHtml(course.section)})</span>` : ''}</div>
+              <div class="fmg-tile-name">${escapeHtml(course.name)}</div>
+            </div>
+            <div class="fmg-tile-grade-wrap">
+              <span class="fmg-grade-badge fmg-grade--muted" data-role="tile-grade">NC</span>
+              <span class="fmg-tile-pts" data-role="tile-pts">Excluded</span>
+            </div>
+          </div>
+
+          <div class="fmg-tile-metrics">
+            <div class="fmg-tile-metric">
+              <span class="fmg-kpi-label">Total Absolutes</span>
+              <div>
+                <span class="fmg-tile-num" data-role="tile-abs">—</span>
+                <span class="fmg-kpi-denom" data-role="tile-wt">/ 0</span>
+              </div>
+              <span class="fmg-note-muted" data-role="tile-pct">No graded items yet</span>
+            </div>
+            <div class="fmg-tile-metric">
+              <span class="fmg-kpi-label">Class Average</span>
+              <div>
+                <span class="fmg-tile-num" data-role="tile-avg">—</span>
+                <span class="fmg-kpi-denom" data-role="tile-avg-wt"></span>
+              </div>
+              <span class="fmg-diff fmg-diff--neutral" data-role="tile-diff" hidden></span>
+            </div>
+          </div>
+
+          <div class="fmg-progress-wrap" style="margin-bottom:10px;">
+            <div class="fmg-progress-legend">
+              <span data-role="tile-prog-you">Your pace: —</span>
+              <span data-role="tile-prog-avg">Class avg: —</span>
+            </div>
+            <div class="fmg-progress-track">
+              <div class="fmg-progress-fill" data-role="tile-prog-fill" style="width:0%;"></div>
+              <div class="fmg-progress-marker" data-role="tile-prog-marker" style="left:0%;" hidden></div>
+            </div>
+          </div>
+
+          <div class="fmg-cat-chips">
+            ${catChips || '<span class="fmg-note-muted">No graded categories entered yet.</span>'}
+            ${remChip}
+          </div>
+
+          <div class="fmg-tile-footer">
+            <span class="fmg-note-muted" data-role="tile-proj">No graded marks yet</span>
+            <button type="button" class="fmg-btn fmg-btn-outline fmg-btn-sm" data-open-course="${escapeHtml(course.code)}">Open Course Marks →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="fmg-results-header">
+        <div class="fmg-results-header-left">
+          <h4 class="fmg-results-title">All Courses Results &amp; GPA Overview</h4>
+          <span class="fmg-gpa-head-sem">${escapeHtml(semester.name)}</span>
+        </div>
+        <button type="button" class="fmg-btn fmg-btn-header" id="fmg-back-to-marks">← Back to Marks</button>
+      </div>
+      <div class="fmg-results-body">
+        <div class="fmg-results-grid">${tilesHtml}</div>
+      </div>
+    `;
+
+    const mainPortlet = document.querySelector('.m-content .m-portlet') || document.querySelector('.m-portlet');
+    const contentContainer = document.querySelector('.m-content');
+    if (mainPortlet && mainPortlet.parentNode) {
+      mainPortlet.insertAdjacentElement('afterend', container);
+    } else if (contentContainer) {
+      contentContainer.appendChild(container);
+    } else {
+      document.body.appendChild(container);
+    }
+
+    container.querySelector('#fmg-back-to-marks').addEventListener('click', () => {
+      setActiveView('marks');
+    });
+
+    container.querySelectorAll('[data-open-course]').forEach((btn) => {
+      btn.addEventListener('click', () => jumpToCourseMarks(btn.dataset.openCourse));
+    });
+
+    const tileRefs = new Map();
+    for (const course of courses) {
+      const tile = container.querySelector(`[data-tile-course="${CSS.escape(course.code)}"]`);
+      if (!tile) continue;
+      tileRefs.set(course.code, {
+        tile,
+        gradeBadge: tile.querySelector('[data-role="tile-grade"]'),
+        ptsEl: tile.querySelector('[data-role="tile-pts"]'),
+        absEl: tile.querySelector('[data-role="tile-abs"]'),
+        wtEl: tile.querySelector('[data-role="tile-wt"]'),
+        pctEl: tile.querySelector('[data-role="tile-pct"]'),
+        avgEl: tile.querySelector('[data-role="tile-avg"]'),
+        avgWtEl: tile.querySelector('[data-role="tile-avg-wt"]'),
+        diffEl: tile.querySelector('[data-role="tile-diff"]'),
+        progYou: tile.querySelector('[data-role="tile-prog-you"]'),
+        progAvg: tile.querySelector('[data-role="tile-prog-avg"]'),
+        progFill: tile.querySelector('[data-role="tile-prog-fill"]'),
+        progMarker: tile.querySelector('[data-role="tile-prog-marker"]'),
+        projEl: tile.querySelector('[data-role="tile-proj"]'),
+      });
+    }
+
+    resultsViewRefs = { container, tileRefs };
+  }
+
   function renderGpaPortlet() {
     const portlet = document.createElement('div');
     portlet.className = 'fmg-gpa-portlet';
@@ -798,10 +1078,13 @@
       </div>
     `;
 
-    // Inject right below the main Student Marks portlet inside .m-content
+    // Inject right below #fmg-results-view (or the main Student Marks portlet) inside .m-content
     const contentContainer = document.querySelector('.m-content');
+    const resultsAnchor = resultsViewRefs ? resultsViewRefs.container : null;
     const mainPortlet = document.querySelector('.m-content .m-portlet') || document.querySelector('.m-portlet');
-    if (mainPortlet && mainPortlet.parentNode) {
+    if (resultsAnchor && resultsAnchor.parentNode) {
+      resultsAnchor.insertAdjacentElement('afterend', portlet);
+    } else if (mainPortlet && mainPortlet.parentNode) {
       mainPortlet.insertAdjacentElement('afterend', portlet);
     } else if (contentContainer) {
       contentContainer.appendChild(portlet);
@@ -920,21 +1203,7 @@
     // Wire course row links, inputs, selects, and reset buttons
     portlet.querySelectorAll('[data-jump-course]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const code = btn.dataset.jumpCourse;
-        const course = courses.find((c) => c.code === code);
-        if (!course) return;
-        const tabLink = document.querySelector(`ul.nav-tabs a[href="#${CSS.escape(course.paneId)}"], a[data-toggle="tab"][href="#${CSS.escape(course.paneId)}"]`);
-        if (tabLink) {
-          tabLink.click();
-        }
-        const ref = courseDomRefs.get(course.code);
-        setTimeout(() => {
-          if (ref && ref.card) {
-            ref.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          } else {
-            course.paneEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 80);
+        jumpToCourseMarks(btn.dataset.jumpCourse);
       });
     });
 
@@ -1192,6 +1461,47 @@
         }
       }
 
+      // Update Results Overview tile (sidebar dedicated view)
+      if (resultsViewRefs) {
+        const tr = resultsViewRefs.tileRefs.get(course.code);
+        if (tr) {
+          tr.tile.classList.toggle('fmg-tile-modified', m.isModified);
+          tr.gradeBadge.textContent = m.gradeLetter;
+          tr.gradeBadge.className = `fmg-grade-badge fmg-grade--${m.gradeTier}`;
+          tr.ptsEl.textContent = m.gradePoints !== null ? `${m.gradePoints.toFixed(2)} pts` : 'Excluded';
+
+          tr.absEl.textContent = m.actualWeight > 0 ? fmt(m.actualObtAbs, 2) : '—';
+          tr.wtEl.textContent = `/ ${m.actualWeight > 0 ? fmtTrim(m.actualWeight, 2) : '0'}`;
+          tr.pctEl.textContent = m.actualWeight > 0 ? `${fmt(m.actualPct, 1)}% earned` : 'No graded items yet';
+
+          if (m.avgWeight > 0) {
+            tr.avgEl.textContent = fmt(m.avgAbs, 2);
+            tr.avgWtEl.textContent = `/ ${fmtTrim(m.avgWeight, 2)}`;
+            setDiffBadge(tr.diffEl, m.diffAbs, '');
+          } else {
+            tr.avgEl.textContent = '—';
+            tr.avgWtEl.textContent = '';
+            tr.diffEl.setAttribute('hidden', '');
+          }
+
+          const fillPct = Grading.clamp(m.actualWeight > 0 ? m.actualPct : 0, 0, 100);
+          tr.progFill.style.width = `${fillPct}%`;
+          tr.progYou.textContent = `Your pace: ${m.actualWeight > 0 ? fmt(m.actualPct, 1) + '%' : '—'}`;
+          if (m.avgWeight > 0) {
+            tr.progMarker.style.left = `${Grading.clamp(m.avgPct, 0, 100)}%`;
+            tr.progMarker.removeAttribute('hidden');
+            tr.progAvg.textContent = `Class avg: ${fmt(m.avgPct, 1)}%`;
+          } else {
+            tr.progMarker.setAttribute('hidden', '');
+            tr.progAvg.textContent = 'Class avg: —';
+          }
+
+          tr.projEl.textContent = m.projectedMarks !== null
+            ? `${m.isModified ? 'Simulated' : 'Projected'}: ${fmt(m.projectedMarks, 1)} / 100 (${cs.creditHours} CH)`
+            : `Not graded yet (${cs.creditHours} CH)`;
+        }
+      }
+
       // Update GPA Calculator table row
       if (gpaRefs) {
         const rr = gpaRefs.rowRefs.get(course.code);
@@ -1295,8 +1605,29 @@
       renderCourseCard(course);
     }
 
+    renderResultsOverview();
     renderGpaPortlet();
+
+    if (sidebarRefs) {
+      sidebarRefs.gpaLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        setActiveView('results');
+      });
+      sidebarRefs.marksLink.addEventListener('click', (e) => {
+        if (currentView === 'results') {
+          e.preventDefault();
+          setActiveView('marks');
+        }
+      });
+    }
+
     refreshAllUI(null);
+
+    let savedView = null;
+    try { savedView = window.sessionStorage.getItem('fmg_view'); } catch (_) {}
+    if (window.location.hash === '#fmg-results' || savedView === 'results') {
+      setActiveView('results', { skipScroll: true });
+    }
   }
 
   init();

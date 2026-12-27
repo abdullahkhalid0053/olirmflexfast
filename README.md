@@ -4,6 +4,10 @@ A Manifest V3 browser extension for **FAST-NUCES Flex Student Marks** (`https://
 
 ## Features
 
+0. **Sidebar `GPA & Results` Option (All Flex Pages)**
+   - Adds a native **`GPA & Results`** item right below **Marks** in Flex's left sidebar.
+   - Clicking it from any Flex page opens a dedicated dashboard showing every course's Total Absolutes, Class Average, category pills, projected grade, and the full SGPA/CGPA Calculator together.
+
 1. **Per-Course Total Absolutes & Class Average**
    - Displayed directly below each course's assessment accordions and also populated into Flex's own empty **Grand Total Marks** table and category `Average` footer cells.
    - Reconciles Flex's truncated `totalColweightage` quirk (e.g., `3.33 + 3.33 + 3.33 = 9.99` displayed by Flex as `9`) and detects Best-of-N drop policies automatically.
