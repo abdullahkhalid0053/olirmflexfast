@@ -147,6 +147,8 @@
 
   // Non-Marks Flex pages (Home, Attendance, Transcript, etc.): only inject sidebar item
   if (!courses || courses.length === 0) {
+    try { window.sessionStorage.removeItem('fmg_view'); } catch (_) {}
+    try { window.sessionStorage.removeItem('fmg_reopen_results_sem'); } catch (_) {}
     ensureSidebarWithObserver(false);
     return;
   }
@@ -442,7 +444,6 @@
         sidebarRefs.marksLi.classList.remove(sidebarRefs.activeClass, 'active', 'm-menu__item--active', 'fmg-nav-active');
         sidebarRefs.gpaLi.classList.add(sidebarRefs.activeClass, 'fmg-nav-active');
       }
-      try { window.sessionStorage.setItem('fmg_view', 'results'); } catch (_) {}
       try {
         if (window.location.hash !== '#fmg-results') {
           window.history.replaceState(null, '', window.location.pathname + window.location.search + '#fmg-results');
@@ -460,7 +461,6 @@
         sidebarRefs.gpaLi.classList.remove(sidebarRefs.activeClass, 'active', 'm-menu__item--active', 'fmg-nav-active');
         sidebarRefs.marksLi.classList.add(sidebarRefs.activeClass);
       }
-      try { window.sessionStorage.removeItem('fmg_view'); } catch (_) {}
       try {
         if (window.location.hash === '#fmg-results') {
           window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -1344,9 +1344,27 @@
       }
     });
 
-    let savedView = null;
-    try { savedView = window.sessionStorage.getItem('fmg_view'); } catch (_) {}
-    if (window.location.hash === '#fmg-results' || savedView === 'results') {
+    // Clear legacy fmg_view flag so navigating from other Flex pages to Marks stays on Marks
+    try { window.sessionStorage.removeItem('fmg_view'); } catch (_) {}
+
+    // Consume one-shot flag set only when switching semesters while inside GPA & Results
+    let reopenFromSem = false;
+    try {
+      reopenFromSem = window.sessionStorage.getItem('fmg_reopen_results_sem') === '1';
+      window.sessionStorage.removeItem('fmg_reopen_results_sem');
+    } catch (_) {}
+
+    const semSelect = document.querySelector('select#SemId');
+    const marksForm = document.querySelector('form#frmMarks');
+    const markSemReload = () => {
+      if (currentView === 'results') {
+        try { window.sessionStorage.setItem('fmg_reopen_results_sem', '1'); } catch (_) {}
+      }
+    };
+    if (semSelect) semSelect.addEventListener('change', markSemReload, true);
+    if (marksForm) marksForm.addEventListener('submit', markSemReload, true);
+
+    if (window.location.hash === '#fmg-results' || reopenFromSem) {
       setActiveView('results', { skipScroll: true });
     }
   }
