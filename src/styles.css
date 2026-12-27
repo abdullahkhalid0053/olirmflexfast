@@ -3,6 +3,8 @@
    All selectors strictly scoped under .fmg-* to avoid conflicts
    ============================================================ */
 
+#fmg-page-container[hidden],
+#fmg-page-container [hidden],
 .fmg-course-card [hidden],
 .fmg-gpa-portlet [hidden],
 .fmg-results-view[hidden],
@@ -382,7 +384,7 @@
   color: #ffffff;
   font-weight: 600;
   font-size: 12px;
-  padding: 9px 10px;
+  padding: 7px 7px;
   text-align: center;
   white-space: nowrap;
   border-bottom: 1px solid #2b93e4;
@@ -393,7 +395,7 @@
 }
 
 .fmg-table tbody td {
-  padding: 8px 10px;
+  padding: 7px 7px;
   border-bottom: 1px solid #eef0f5;
   text-align: center;
   vertical-align: middle;
@@ -443,13 +445,18 @@
   box-shadow: 0 0 0 2px rgba(88, 103, 221, 0.18);
 }
 
+.fmg-input--ch {
+  width: 48px;
+  text-align: center;
+}
+
 .fmg-input--num {
-  width: 72px;
+  width: 64px;
   text-align: center;
 }
 
 .fmg-input--wide {
-  width: 84px;
+  width: 72px;
   text-align: center;
 }
 
@@ -804,6 +811,10 @@
   display: block;
 }
 
+#fmg-sidebar-item > a:focus {
+  outline: none;
+}
+
 #fmg-sidebar-item.fmg-nav-active > a,
 #fmg-sidebar-item.fmg-nav-active > a .m-menu__link-text,
 #fmg-sidebar-item.fmg-nav-active > a .fmg-nav-icon {
@@ -862,7 +873,7 @@
   gap: 14px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   .fmg-results-grid {
     grid-template-columns: 1fr;
   }
@@ -982,9 +993,48 @@
 
 .fmg-tile-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding-top: 8px;
   border-top: 1px solid #eef0f5;
+}
+
+.fmg-tile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fmg-tile-sim-drawer {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed #dde1ec;
+}
+
+.fmg-table--compact {
+  font-size: 12px;
+}
+
+.fmg-table--compact thead th,
+.fmg-table--compact tbody td {
+  padding: 5px 6px;
+}
+
+.fmg-gpa-table {
+  font-size: 12.5px;
+}
+
+.fmg-gpa-table .fmg-select {
+  padding: 4px 4px;
+  font-size: 11.5px;
+}
+
+.fmg-gpa-table .fmg-range {
+  width: 78px;
+}
+
+.fmg-tile-sim-drawer .fmg-range {
+  width: 68px;
 }

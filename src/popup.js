@@ -7,7 +7,7 @@
 
   if (openBtn) {
     openBtn.addEventListener('click', () => {
-      const targetUrl = 'https://flexstudent.nu.edu.pk/Student/StudentMarks';
+      const targetUrl = 'https://flexstudent.nu.edu.pk/Student/StudentMarks#fmg-results';
       if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.create) {
         chrome.tabs.create({ url: targetUrl });
       } else {
