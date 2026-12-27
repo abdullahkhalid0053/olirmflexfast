@@ -3,6 +3,11 @@
    All selectors strictly scoped under .fmg-* to avoid conflicts
    ============================================================ */
 
+.fmg-course-card [hidden],
+.fmg-gpa-portlet [hidden] {
+  display: none !important;
+}
+
 .fmg-inline-avg {
   color: #5867dd;
   font-weight: 600;

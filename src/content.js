@@ -191,6 +191,7 @@
 
     let projectedMarks;
     const catMod = hasCategoryOverrides(cs);
+    const isUngradedDefault = t.totalWeightage <= 0 && !catMod && cs.directProjectedMarks === null;
 
     if (cs.directProjectedMarks !== null && Number.isFinite(cs.directProjectedMarks)) {
       projectedMarks = Grading.clamp(cs.directProjectedMarks, 0, 100);
@@ -200,17 +201,33 @@
       } else {
         projectedMarks = simWeight > 0 ? Grading.clamp((simObtAbs / simWeight) * 100, 0, 100) : 0;
       }
+    } else if (isUngradedDefault) {
+      projectedMarks = null;
     } else {
       projectedMarks = state.projectionMode === 'pace'
         ? t.paceProjectedMarks
         : Grading.clamp(t.totalObtainedAbs, 0, 100);
     }
 
-    const autoGrade = Grading.marksToGrade(projectedMarks);
     const hasGradeOverride = Boolean(cs.gradeOverride);
-    const gradeLetter = hasGradeOverride ? cs.gradeOverride : autoGrade.letter;
-    const gradePoints = hasGradeOverride ? Grading.gradeToPoints(cs.gradeOverride) : autoGrade.points;
-    const gradeTier = Grading.gradeToTier(gradeLetter);
+    let gradeLetter;
+    let gradePoints;
+    let gradeTier;
+
+    if (hasGradeOverride) {
+      gradeLetter = cs.gradeOverride;
+      gradePoints = Grading.gradeToPoints(cs.gradeOverride);
+      gradeTier = Grading.gradeToTier(gradeLetter);
+    } else if (projectedMarks === null) {
+      gradeLetter = 'NC';
+      gradePoints = null;
+      gradeTier = 'muted';
+    } else {
+      const autoGrade = Grading.marksToGrade(projectedMarks);
+      gradeLetter = autoGrade.letter;
+      gradePoints = autoGrade.points;
+      gradeTier = autoGrade.tier;
+    }
 
     const isModified = catMod || cs.directProjectedMarks !== null || hasGradeOverride;
 
@@ -662,6 +679,7 @@
             <input type="number" step="0.5" min="0" max="100"
               class="fmg-input fmg-input--wide fmg-marks-input"
               data-course="${escapeHtml(course.code)}"
+              placeholder="—"
               aria-label="Simulated marks out of 100 for ${escapeHtml(course.code)}">
           </td>
           <td>
@@ -774,7 +792,7 @@
         </details>
 
         <div class="fmg-gpa-footnote">
-          <span>Tip: Credit hours are auto-estimated from course codes (Labs = 1, Humanities = 2, Core = 3) — edit any CH cell to save automatically.</span>
+          <span>Tip: Credit hours are auto-estimated from course codes (Labs = 1, Humanities = 2, Sirat/Quran = 1, Core = 3) — edit any CH cell to save automatically.</span>
           <span>Click any course code to jump to its marks tab.</span>
         </div>
       </div>
@@ -1085,7 +1103,9 @@
         ref.gradeBadge.textContent = m.gradeLetter;
         ref.gradeBadge.className = `fmg-grade-badge fmg-grade--${m.gradeTier}`;
         ref.gradePts.textContent = m.gradePoints !== null ? `${m.gradePoints.toFixed(2)} pts` : 'Excluded';
-        ref.projectedMarksText.textContent = `Projected: ${fmt(m.projectedMarks, 1)} / 100`;
+        ref.projectedMarksText.textContent = m.projectedMarks !== null
+          ? `Projected: ${fmt(m.projectedMarks, 1)} / 100`
+          : 'No graded marks yet';
 
         if (m.hasGradeOverride) {
           ref.customGradeTag.removeAttribute('hidden');
@@ -1163,7 +1183,9 @@
           if (m.hasGradeOverride) {
             ref.simSummaryText.textContent = `Custom grade ${m.gradeLetter} selected (overrides marks projection).`;
           } else if (m.hasCatOverrides || cs.directProjectedMarks !== null) {
-            ref.simSummaryText.textContent = `Simulated total: ${fmt(m.projectedMarks, 1)} / 100 → ${m.gradeLetter} (${m.gradePoints.toFixed(2)} pts).`;
+            const ptsText = m.gradePoints !== null ? `${m.gradePoints.toFixed(2)} pts` : 'Excluded';
+            const marksText = m.projectedMarks !== null ? `${fmt(m.projectedMarks, 1)} / 100` : '—';
+            ref.simSummaryText.textContent = `Simulated total: ${marksText} → ${m.gradeLetter} (${ptsText}).`;
           } else {
             ref.simSummaryText.textContent = 'Edit any category or remaining weightage to preview your grade and GPA.';
           }
@@ -1182,7 +1204,7 @@
           rr.avgCell.textContent = m.avgWeight > 0 ? `${fmt(m.avgAbs, 2)} / ${fmtTrim(m.avgWeight, 2)}` : '—';
 
           if (rr.marksInput !== sourceEl) {
-            rr.marksInput.value = roundInputVal(m.projectedMarks);
+            rr.marksInput.value = m.projectedMarks !== null ? roundInputVal(m.projectedMarks) : '';
           }
           rr.marksInput.classList.toggle('fmg-input--modified', cs.directProjectedMarks !== null || m.hasCatOverrides);
 
