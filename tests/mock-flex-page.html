@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mock Flex | Student Marks</title>
+  <link rel="stylesheet" href="../src/styles.css">
+  <style>
+    /* Minimal Metronic v5 / Bootstrap 4 approximation for local QA */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #f2f3f8;
+      color: #3f4047;
+    }
+    .mock-topbar {
+      background: #3d5a73;
+      color: #fff;
+      padding: 14px 24px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .m-content {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+    .sem-wrap { text-align: center; margin-bottom: 16px; }
+    #SemId {
+      background: #5867dd;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .m-portlet {
+      background: #fff;
+      border-radius: 5px;
+      box-shadow: 0 1px 15px rgba(69, 65, 78, 0.08);
+      overflow: hidden;
+    }
+    .m-portlet__head {
+      background: #5867dd;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      flex-wrap: wrap;
+    }
+    .m-portlet__head h3 { margin: 14px 0; font-size: 16px; font-weight: 500; }
+    .nav-tabs {
+      list-style: none;
+      display: flex;
+      margin: 0;
+      padding: 0;
+      gap: 4px;
+    }
+    .nav-link {
+      display: block;
+      padding: 14px 12px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 13px;
+      border-bottom: 3px solid transparent;
+    }
+    .nav-link.active {
+      color: #fff;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border-bottom-color: #f4516c;
+    }
+    .m-portlet__body { padding: 20px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .tab-pane h5 { margin: 0 0 14px; font-size: 16px; font-weight: 600; color: #2c2e3e; }
+    .card {
+      border: 1px solid #ebedf2;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .card-header {
+      background: #f7f8fa;
+      padding: 10px 14px;
+      border-bottom: 1px solid #ebedf2;
+    }
+    .card-header button {
+      background: none;
+      border: none;
+      color: #5867dd;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+    }
+    .card-body { padding: 14px; }
+    .collapse { display: none; }
+    .collapse.show { display: block; }
+    table.sum_table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.sum_table th {
+      background: #36a3f7;
+      color: #fff;
+      padding: 8px;
+      text-align: center;
+      border: 1px solid #2b93e4;
+    }
+    table.sum_table td {
+      padding: 7px 8px;
+      text-align: center;
+      border: 1px solid #ebedf2;
+    }
+    table.sum_table tr:nth-child(even) td { background: #fafbfc; }
+  </style>
+</head>
+<body>
+  <div class="mock-topbar">
+    <span>Flex | Student Marks (Local Test Harness)</span>
+    <span style="font-size:12px;opacity:0.85;">Simulated Metronic v5 DOM</span>
+  </div>
+
+  <div class="m-content">
+    <form id="frmMarks" action="#" method="post">
+      <div class="sem-wrap">
+        <select id="SemId" name="SemId">
+          <option value="20263" selected>Fall 2026</option>
+          <option value="20261">Spring 2026</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="m-portlet m-portlet--brand">
+      <div class="m-portlet__head">
+        <h3>Student Marks</h3>
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#MT1003" role="tab">MT1003</a></li>
+          <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#CS1002" role="tab">CS1002</a></li>
+          <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#CL1000" role="tab">CL1000</a></li>
+          <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#SS1019" role="tab">SS1019</a></li>
+        </ul>
+      </div>
+      <div class="m-portlet__body">
+        <div class="tab-content">
+
+          <!-- MT1003: Exact live numbers + tfoot total row -->
+          <div class="tab-pane active" id="MT1003">
+            <div id="accordion">
+              <h5>MT1003-Calculus and Analytical Geometry (BAI-1A)</h5>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#MT1003-Assignment">Assignment</button></div>
+                <div id="MT1003-Assignment" class="collapse show">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Assignment #</th><th>Weightage</th><th>Obtained Marks</th><th>Total Marks</th><th>Average</th><th>Standard Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+                      <tbody>
+                        <tr class="calculationrow"><td>1</td><td class="weightage">2</td><td class="ObtMarks">114</td><td class="GrandTotal">120</td><td class="AverageMarks">109.76</td><td class="StdDev"></td><td class="MinMarks">91</td><td class="MaxMarks">120</td></tr>
+                        <tr class="calculationrow"><td>2</td><td class="weightage">1</td><td class="ObtMarks">53</td><td class="GrandTotal">55</td><td class="AverageMarks">52.68</td><td class="StdDev"></td><td class="MinMarks">49</td><td class="MaxMarks">54</td></tr>
+                        <tr class="calculationrow"><td>3</td><td class="weightage">2</td><td class="ObtMarks">124</td><td class="GrandTotal">130</td><td class="AverageMarks">120.82</td><td class="StdDev"></td><td class="MinMarks">100</td><td class="MaxMarks">128</td></tr>
+                      </tbody>
+                      <tfoot>
+                        <tr class="totalColumn_1737"><td>Total</td><td class="totalColweightage">5</td><td class="totalColObtMarks">4.77133</td><td class="totalColGrandTotal"></td><td class="totalColAverageMarks"></td><td class="totalColStdDev"></td><td class="totalColMinMarks"></td><td class="totalColMaxMarks"></td></tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#MT1003-Sessional-I">Sessional-I</button></div>
+                <div id="MT1003-Sessional-I" class="collapse">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Sessional-I #</th><th>Weightage</th><th>Obtained Marks</th><th>Total Marks</th><th>Average</th><th>Standard Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+                      <tbody>
+                        <tr class="calculationrow"><td>1</td><td class="weightage">15</td><td class="ObtMarks">38</td><td class="GrandTotal">50</td><td class="AverageMarks">32.5</td><td class="StdDev"></td><td class="MinMarks">12</td><td class="MaxMarks">48</td></tr>
+                        <tr class="totalColumn_1737"><td>Total</td><td class="totalColweightage">15</td><td class="totalColObtMarks">11.4</td><td class="totalColGrandTotal"></td><td class="totalColAverageMarks"></td><td class="totalColStdDev"></td><td class="totalColMinMarks"></td><td class="totalColMaxMarks"></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#MT1003-Grand_Total_Marks" onclick="ftn_calculateMarks('1737');">Grand Total Marks</button></div>
+                <div id="MT1003-Grand_Total_Marks" class="collapse show">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Total Marks</th><th>Obtained Marks</th><th>Class Average</th><th>Min</th><th>Max</th><th>Std Dev</th></tr></thead>
+                      <tbody></tbody><tfoot></tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CS1002: 3.33*3 truncation quirk + tbody total row + empty Final Exam -->
+          <div class="tab-pane" id="CS1002">
+            <div id="accordion">
+              <h5>CS1002-Programming Fundamentals (BAI-1A)</h5>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#CS1002-Assignment">Assignment</button></div>
+                <div id="CS1002-Assignment" class="collapse show">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Assignment #</th><th>Weightage</th><th>Obtained Marks</th><th>Total Marks</th><th>Average</th><th>Standard Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+                      <tbody>
+                        <tr class="calculationrow"><td>1</td><td class="weightage">3.33</td><td class="ObtMarks">85</td><td class="GrandTotal">100</td><td class="AverageMarks">72.4</td><td class="StdDev"></td><td class="MinMarks">30</td><td class="MaxMarks">99</td></tr>
+                        <tr class="calculationrow"><td>2</td><td class="weightage">3.33</td><td class="ObtMarks">90</td><td class="GrandTotal">100</td><td class="AverageMarks">76.1</td><td class="StdDev"></td><td class="MinMarks">42</td><td class="MaxMarks">100</td></tr>
+                        <tr class="calculationrow"><td>3</td><td class="weightage">3.33</td><td class="ObtMarks">80.78</td><td class="GrandTotal">100</td><td class="AverageMarks">69.5</td><td class="StdDev"></td><td class="MinMarks">25</td><td class="MaxMarks">96</td></tr>
+                        <tr class="totalColumn_1449"><td>Total</td><td class="totalColweightage">9</td><td class="totalColObtMarks">8.51747</td><td class="totalColGrandTotal"></td><td class="totalColAverageMarks"></td><td class="totalColStdDev"></td><td class="totalColMinMarks"></td><td class="totalColMaxMarks"></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#CS1002-Final_Exam">Final Exam</button></div>
+                <div id="CS1002-Final_Exam" class="collapse">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Final Exam #</th><th>Weightage</th><th>Obtained Marks</th><th>Total Marks</th><th>Average</th><th>Standard Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#CS1002-Grand_Total_Marks" onclick="ftn_calculateMarks('1449');">Grand Total Marks</button></div>
+                <div id="CS1002-Grand_Total_Marks" class="collapse">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Total Marks</th><th>Obtained Marks</th><th>Class Average</th><th>Min</th><th>Max</th><th>Std Dev</th></tr></thead>
+                      <tbody></tbody><tfoot></tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CL1000: Lab course -->
+          <div class="tab-pane" id="CL1000">
+            <div id="accordion">
+              <h5>CL1000-Introduction to Information and Communication Technology (BAI-1A)</h5>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#CL1000-Lab_Work">Lab Work</button></div>
+                <div id="CL1000-Lab_Work" class="collapse show">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Lab Work #</th><th>Weightage</th><th>Obtained Marks</th><th>Total Marks</th><th>Average</th><th>Standard Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+                      <tbody>
+                        <tr class="calculationrow"><td>1</td><td class="weightage">40</td><td class="ObtMarks">35</td><td class="GrandTotal">40</td><td class="AverageMarks">30.5</td><td class="StdDev"></td><td class="MinMarks">15</td><td class="MaxMarks">39</td></tr>
+                        <tr class="totalColumn_1445"><td>Total</td><td class="totalColweightage">40</td><td class="totalColObtMarks">35</td><td class="totalColGrandTotal"></td><td class="totalColAverageMarks"></td><td class="totalColStdDev"></td><td class="totalColMinMarks"></td><td class="totalColMaxMarks"></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#CL1000-Grand_Total_Marks" onclick="ftn_calculateMarks('1445')">Grand Total Marks</button></div>
+                <div id="CL1000-Grand_Total_Marks" class="collapse">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Total Marks</th><th>Obtained Marks</th><th>Class Average</th><th>Min</th><th>Max</th><th>Std Dev</th></tr></thead>
+                      <tbody></tbody><tfoot></tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SS1019: 0-weightage course -->
+          <div class="tab-pane" id="SS1019">
+            <div id="accordion">
+              <h5>SS1019-Understanding Sirat-Un-Nabi (PBUH) (BAI-1A)</h5>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#SS1019-Assignment">Assignment</button></div>
+                <div id="SS1019-Assignment" class="collapse show">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Assignment #</th><th>Weightage</th><th>Obtained Marks</th><th>Total Marks</th><th>Average</th><th>Standard Deviation</th><th>Minimum</th><th>Maximum</th></tr></thead>
+                      <tbody>
+                        <tr class="calculationrow"><td>1</td><td class="weightage">0</td><td class="ObtMarks">10</td><td class="GrandTotal">10</td><td class="AverageMarks">8</td><td class="StdDev"></td><td class="MinMarks">5</td><td class="MaxMarks">10</td></tr>
+                        <tr class="totalColumn_2395"><td>Total</td><td class="totalColweightage">0</td><td class="totalColObtMarks">0</td><td class="totalColGrandTotal"></td><td class="totalColAverageMarks"></td><td class="totalColStdDev"></td><td class="totalColMinMarks"></td><td class="totalColMaxMarks"></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><button class="btn btn-link" data-toggle="collapse" data-target="#SS1019-Grand_Total_Marks" onclick="ftn_calculateMarks('2395');">Grand Total Marks</button></div>
+                <div id="SS1019-Grand_Total_Marks" class="collapse">
+                  <div class="card-body">
+                    <table class="sum_table">
+                      <thead><tr><th>Total Marks</th><th>Obtained Marks</th><th>Class Average</th><th>Min</th><th>Max</th><th>Std Dev</th></tr></thead>
+                      <tbody></tbody><tfoot></tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function ftn_calculateMarks() {}
+    // Minimal Bootstrap-like tab and collapse handlers for local QA
+    document.querySelectorAll('a[data-toggle="tab"]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('a[data-toggle="tab"]').forEach((l) => l.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        link.classList.add('active');
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.classList.add('active');
+      });
+    });
+    document.querySelectorAll('button[data-toggle="collapse"]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const target = document.querySelector(btn.getAttribute('data-target'));
+        if (target) target.classList.toggle('show');
+      });
+    });
+  </script>
+  <script src="../src/grading.js"></script>
+  <script src="../src/parser.js"></script>
+  <script src="../src/content.js"></script>
+</body>
+</html>
